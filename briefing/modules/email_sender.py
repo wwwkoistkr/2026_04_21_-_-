@@ -736,8 +736,12 @@ def send_email(
     smtplib.SMTPException
         SMTP 연결/인증 오류 발생 시.
     """
-    sender = sender or os.getenv("EMAIL_SENDER")
+    sender = (sender or os.getenv("EMAIL_SENDER") or "").strip()
     app_password = app_password or os.getenv("EMAIL_APP_PASSWORD")
+    # (2026-12-05) Gmail 앱 비밀번호는 'abcd efgh ijkl mnop' 처럼 공백 4칸으로 표시된다.
+    #   Secret 에 공백/개행이 섞인 채 등록되면 로그인 단계에서 인증이 거부되므로 제거한다.
+    if app_password:
+        app_password = "".join(str(app_password).split())
 
     if not sender or not app_password:
         raise RuntimeError(
@@ -779,7 +783,17 @@ def send_email(
 
     try:
         with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30) as server:
-            server.login(sender, app_password)
+            try:
+                server.login(sender, app_password)
+            except smtplib.SMTPServerDisconnected as exc:
+                # Gmail 은 앱 비밀번호가 폐기·오류 상태이면 535 대신 연결을 끊는 경우가 많다.
+                raise RuntimeError(
+                    "SMTP 로그인 단계에서 Gmail 이 연결을 끊었습니다(SMTPServerDisconnected). "
+                    f"발신 계정({_mask_email(sender)})의 Gmail 앱 비밀번호가 폐기되었거나 잘못된 값일 가능성이 높습니다. "
+                    "myaccount.google.com/apppasswords 에서 앱 비밀번호를 재발급(2단계 인증 필요)해 "
+                    "EMAIL_APP_PASSWORD Secret 을 갱신한 뒤 다시 실행하세요. "
+                    "(계정 비밀번호를 바꾸면 기존 앱 비밀번호는 자동 폐기됩니다.)"
+                ) from exc
 
             for idx, recipient in enumerate(recipients, start=1):
                 # 수신자마다 새 MIMEMessage 생성 (To 헤더가 본인만 나오도록)
