@@ -10,8 +10,8 @@ module.exports = {
       env: {
         NODE_ENV: 'development',
         PORT: 3000,
-        // 개발용 기본 비밀번호 — 프로덕션에서는 wrangler secret 로 교체됨
-        ADMIN_PASSWORD: 'admin1234',
+        // 개발용 비밀번호 — 프로덕션에서는 wrangler secret 로 교체됨(값은 저장소에 두지 않음)
+        ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'local-dev-only-change-me',
         // Python 수집기가 공개 API 호출 시 쓰는 토큰 (개발용)
         BRIEFING_READ_TOKEN: 'dev-briefing-token',
         // GitHub Actions workflow_dispatch 용 PAT

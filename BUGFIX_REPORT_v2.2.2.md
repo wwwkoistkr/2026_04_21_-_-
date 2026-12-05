@@ -211,7 +211,7 @@ id="editModal" class="modal-hidden fixed inset-0 bg-black/50 z-50 p-4"
 
 ### 실전 테스트 시나리오 (사용자가 직접 확인 가능)
 1. https://morning-stock-briefing.pages.dev 접속
-2. 로그인 (admin1234)
+2. 로그인 (관리자 비밀번호 입력)
 3. **F12 → Application → Service Workers → "Update"** 로 수동 갱신 (또는 그냥 30초 대기 후 새로고침)
 4. 아무 소스의 ✏️ 편집 버튼 클릭
 5. ✅ 모달이 **완전히 채워진 상태**로 열림 (label, URL, 검색어 행, 저장 버튼 활성)
