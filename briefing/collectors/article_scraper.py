@@ -124,7 +124,7 @@ def _resolve_google_news_url(url: str) -> str:
         return url
     try:
         result = gnewsdecoder(url, interval=1)
-        if result and result.get("status") and result.get("decoded_url"):
+        if result and (result.get("status") or result.get("success")) and result.get("decoded_url"):
             decoded = result["decoded_url"]
             logger.debug("[scrape] gnews decode → %s", _safe_host(decoded))
             return decoded
