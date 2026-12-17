@@ -9,9 +9,8 @@ name: Morning Stock AI — 1/3 Collect
 # ═══════════════════════════════════════════════════════════════
 
 on:
-  schedule:
-    # 매일 06:00 KST (= 21:00 UTC) — 02_summarize(06:10), 03_send(06:25) 순차
-    - cron: '50 20 * * *'
+  # v3.0.0 (2026-12-17): 개별 schedule 제거 — daily_pipeline.yml 이 수집→분석→발송을 순서대로 실행.
+  #   이 워크플로우는 관리 화면 버튼/수동 실행(workflow_dispatch) 전용.
   workflow_dispatch: {}
 
 jobs:
